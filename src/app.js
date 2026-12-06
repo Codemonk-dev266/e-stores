@@ -6,9 +6,12 @@ import routes from "./routes/index.js";
 import { notFound, errorHandler } from "./middleware/error.js";
 
 const app = express();
+
+const allowedOrigins = [process.env.CLIENT_URL, "http://localhost:5173"];
 app.use(
   cors({
-    origin: [process.env.CLIENT_URL, "http://localhost:5173"],
+    origin: allowedOrigins,
+    credentials: true,
     methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
     allowedHeaders: ["Content-Type", "Authorization"],
   }),
@@ -19,4 +22,5 @@ app.get("/api/health", (req, res) => res.json({ ok: true }));
 app.use("/api", routes);
 app.use(notFound);
 app.use(errorHandler);
+app.use(express.urlencoded({ extended: true }));
 export default app;
